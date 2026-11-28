@@ -10,6 +10,7 @@ import {
   MessageCircleQuestion,
   Mic,
   Network,
+  NotebookPen,
   NotebookText,
   Plus,
   Search,
@@ -30,6 +31,7 @@ import { Input } from "@/components/ui/input";
 import { avatarSrc } from "@/lib/immich-urls";
 import { nameInputProps, textareaClass } from "@/lib/forms";
 import { submitKeepingValues } from "@/lib/submit";
+import { openQuickLog } from "@/lib/quick-log";
 import { cn } from "@/lib/utils";
 
 interface Command {
@@ -38,7 +40,7 @@ interface Command {
   hint?: string;
   icon?: LucideIcon;
   person?: { id: string; name: string; avatarRef: string | null };
-  /** Where it goes, or "quick-add" to open the quick add form. */
+  /** Where it goes, "quick-add" for the quick add form, or "quick-log" (optionally ":<person id>") for the quick log sheet. */
   to: string;
 }
 
@@ -114,9 +116,11 @@ export function CommandPalette() {
     if (!c) return;
     if (c.to === "quick-add") return openAdder();
     palette.current?.close();
+    if (c.to.startsWith("quick-log")) return openQuickLog(c.to.split(":")[1] ? [c.to.split(":")[1]!] : undefined);
     router.push(c.to);
   };
   const actions: Command[] = [
+    { id: "log", label: "Log a catch-up", hint: "L", icon: NotebookPen, to: "quick-log" },
     { id: "quick", label: "Quick add someone", hint: "N", icon: Zap, to: "quick-add" },
     { id: "new", label: "Add someone with details", icon: UserPlus, to: "/people/new" },
     { id: "voice", label: "Record a voice note", icon: Mic, to: "/capture/new" },
@@ -139,7 +143,12 @@ export function CommandPalette() {
   const askCommand: Command | null =
     q.split(/\s+/).length >= 2 ? { id: "ask-q", label: `Ask: ${query.trim()}`, icon: MessageCircleQuestion, to: `/ask?q=${encodeURIComponent(query.trim())}` } : null;
   const shown = q ? people : [];
-  const brief: Command[] = shown[0] ? [{ id: `b:${shown[0].id}`, label: `Brief me on ${shown[0].name}`, icon: NotebookText, to: `/people/${shown[0].id}/brief` }] : [];
+  const brief: Command[] = shown[0]
+    ? [
+        { id: `l:${shown[0].id}`, label: `Log a catch-up with ${shown[0].name}`, icon: NotebookPen, to: `quick-log:${shown[0].id}` },
+        { id: `b:${shown[0].id}`, label: `Brief me on ${shown[0].name}`, icon: NotebookText, to: `/people/${shown[0].id}/brief` },
+      ]
+    : [];
   const results: Command[] = [
     ...(question && askCommand ? [askCommand] : []),
     ...shown.map((p) => ({ id: `p:${p.id}`, label: p.name, hint: p.hint ?? undefined, person: p, to: `/people/${p.id}` })),

@@ -75,7 +75,7 @@ export function InteractionEntry({
         <Input name="date" type="date" aria-label="Date" defaultValue={date} max={today} required />
         <Input name="location" placeholder="Where (optional)" defaultValue={location ?? ""} maxLength={200} />
       </div>
-      <textarea name="summary" rows={3} required maxLength={2000} defaultValue={summary ?? ""} className={textareaClass} />
+      <textarea name="summary" rows={3} maxLength={2000} defaultValue={summary ?? ""} className={textareaClass} />
       {state.error && <p className="text-sm text-destructive">{state.error}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button type="submit" size="sm" disabled={pending || removing}>
