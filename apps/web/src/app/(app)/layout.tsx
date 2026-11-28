@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { AppNav, MobileNav, MobileTopBar } from "@/components/app-nav";
 import { CommandPalette } from "@/components/palette/command-palette";
+import { QuickLogSheet } from "@/components/quick-log/quick-log-sheet";
 
 // Every page here reads the session, so none can be fully prerendered.
 export const instant = false;
@@ -22,6 +23,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
       </main>
       <MobileNav />
       <CommandPalette />
+      <QuickLogSheet />
     </div>
   );
 }

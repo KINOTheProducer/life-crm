@@ -157,7 +157,8 @@ const interactionSchema = z.object({
     .trim()
     .max(200)
     .transform((v) => v || null),
-  summary: z.string().trim().min(1, "Add a sentence about it").max(2000),
+  // Optional: "we had a call" is worth logging on its own.
+  summary: z.string().trim().max(2000),
 });
 
 export async function logInteraction(contactId: string, _prev: FormState, form: FormData): Promise<FormState> {

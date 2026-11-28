@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { Avatar, initials, toneFor } from "@/components/avatar";
 import { YearChart } from "@/components/dashboard/year-chart";
 import { PageHeader } from "@/components/page-header";
+import { QuickLogButton } from "@/components/quick-log/quick-log-button";
 import { ReminderItem } from "@/components/reminders/reminder-item";
 import { buttonVariants } from "@/components/ui/button";
 import { closenessCounts, drifting, factsFor, yearOfCatchups } from "@/lib/data/dashboard";
@@ -74,9 +75,7 @@ export default async function DashboardPage() {
         aside={waiting > 0 ? `${countWord(waiting)} would love to hear from you.` : "Everyone's been heard from lately."}
         actions={
           <>
-            <Link href="/people" className={buttonVariants({ variant: "outline" })}>
-              Log a catch-up
-            </Link>
+            <QuickLogButton className={buttonVariants({ variant: "outline" })}>Log a catch-up</QuickLogButton>
             <Link href="/capture/new" className={buttonVariants()}>
               <span className="size-2 rounded-full bg-coral shadow-[0_0_0_4px_rgb(255_90_54/0.25)]" />
               Record a note

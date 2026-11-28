@@ -31,36 +31,42 @@ export async function insertFact(tx: Tx, tenantId: string, contactId: string, fa
   ]);
 }
 
-/** A catch-up with one person on a YYYY-MM-DD date, which also counts as keeping in touch. */
+/**
+ * A catch-up with one or more people on a YYYY-MM-DD date, which also counts as keeping in
+ * touch with each of them. Returns the new catch-up's id.
+ */
 export async function insertInteraction(
   tx: Tx,
   tenantId: string,
-  contactId: string,
+  contactIds: string | string[],
   input: { type: InteractionType; date: string; location: string | null; summary: string },
-) {
+): Promise<string> {
+  const people = [...new Set(Array.isArray(contactIds) ? contactIds : [contactIds])];
   const occurredAt = dateToInstant(parseIsoDate(input.date));
   const [row] = await tx
     .insert(interactions)
-    .values({ tenantId, ...input, occurredAt })
+    .values({ tenantId, type: input.type, location: input.location, summary: input.summary, occurredAt })
     .returning({ id: interactions.id });
-  await tx.insert(interactionPeople).values({ tenantId, interactionId: row!.id, contactId });
+  await tx.insert(interactionPeople).values(people.map((contactId) => ({ tenantId, interactionId: row!.id, contactId })));
   await tx
     .update(contacts)
     .set({ lastInteractionAt: sql`greatest(${contacts.lastInteractionAt}, ${occurredAt.toISOString()}::timestamptz)` })
-    .where(eq(contacts.id, contactId));
-  await resolveCheckins(tx, [contactId]);
-  await recordTimeline(tx, [
-    {
+    .where(inArray(contacts.id, people));
+  await resolveCheckins(tx, people);
+  await recordTimeline(
+    tx,
+    people.map((contactId) => ({
       tenantId,
       contactId,
-      kind: "interaction",
+      kind: "interaction" as const,
       occurredAt,
       title: input.type,
       body: input.summary,
       refId: row!.id,
-      data: { location: input.location, with: [] },
-    },
-  ]);
+      data: { location: input.location, with: people.filter((id) => id !== contactId) },
+    })),
+  );
+  return row!.id;
 }
 
 /** Set people's last catch-up from what's left after one was moved or removed. */
