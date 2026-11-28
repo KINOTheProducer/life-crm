@@ -209,7 +209,7 @@ export function QuickLogSheet() {
           e.preventDefault();
           save();
         }}
-        className="grid gap-5 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] md:p-6"
+        className="grid gap-5 px-4 pt-3 md:p-6"
       >
         <span aria-hidden className="mx-auto h-1.5 w-10 rounded-full bg-border md:hidden" />
         <div className="flex items-center justify-between gap-3">
@@ -364,15 +364,18 @@ export function QuickLogSheet() {
           </Link>
         </div>
 
-        {error && (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        )}
-        <Button type="submit" size="lg" disabled={!canSave} className="w-full">
-          {saveLabel}
-        </Button>
-        <p className="hidden text-center text-xs text-muted-foreground md:block">Press L anywhere to open this. Ctrl or ⌘ Enter saves.</p>
+        {/* Stays in reach on short phones, where the sheet scrolls. */}
+        <div className="sticky bottom-0 -mx-4 grid gap-2 bg-background px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+1rem)] md:static md:mx-0 md:p-0">
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+          <Button type="submit" size="lg" disabled={!canSave} className="w-full">
+            {saveLabel}
+          </Button>
+          <p className="hidden text-center text-xs text-muted-foreground md:block">Press L anywhere to open this. Ctrl or ⌘ Enter saves.</p>
+        </div>
       </form>
     </dialog>
   );
