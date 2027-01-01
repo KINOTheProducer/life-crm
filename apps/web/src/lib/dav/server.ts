@@ -15,9 +15,9 @@ import {
 import { and, eq, gt, isNull, or, schema, sql, TOMBSTONE_DAYS, withTenant, type Tx } from "@life-crm/db";
 import { cardsFor, createFromCard, replaceFromCard } from "@/lib/data/cards";
 import { db } from "@/lib/db";
-import { hashDavPassword } from "./passwords";
+import { authenticate, type DavUser } from "./auth";
 
-const { contacts, contactTombstones, davPasswords, user } = schema;
+const { contacts, contactTombstones } = schema;
 
 const ROOT = "/dav/";
 const PRINCIPAL = "/dav/principal/";
@@ -26,13 +26,6 @@ const BOOK = "/dav/addressbooks/people/";
 const MAX_CARD_BYTES = 1024 * 1024;
 const SYNC_PREFIX = "http://life-crm/sync/";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-interface DavUser {
-  id: string;
-  name: string;
-  email: string;
-  tenantId: string;
-}
 
 type Target = { kind: "root" | "principal" | "home" | "book" } | { kind: "card"; name: string };
 
@@ -77,27 +70,6 @@ const nameFromHref = (href: string) => {
   }
 };
 const etagOf = (updatedAt: Date) => `"${updatedAt.getTime()}"`;
-
-async function authenticate(request: Request): Promise<DavUser | null> {
-  const header = request.headers.get("authorization");
-  if (!header?.toLowerCase().startsWith("basic ")) return null;
-  const decoded = Buffer.from(header.slice(6).trim(), "base64").toString("utf8");
-  const colon = decoded.indexOf(":");
-  if (colon < 0) return null;
-  const username = decoded.slice(0, colon).trim().toLowerCase();
-  const password = decoded.slice(colon + 1);
-  if (!password || password.length > 200) return null;
-  const [row] = await db
-    .select({ passwordId: davPasswords.id, lastUsedAt: davPasswords.lastUsedAt, id: user.id, name: user.name, email: user.email, tenantId: user.tenantId })
-    .from(davPasswords)
-    .innerJoin(user, eq(user.id, davPasswords.userId))
-    .where(eq(davPasswords.tokenHash, hashDavPassword(password)));
-  if (!row?.tenantId || row.email.toLowerCase() !== username) return null;
-  if (!row.lastUsedAt || Date.now() - row.lastUsedAt.getTime() > 10 * 60_000) {
-    await db.update(davPasswords).set({ lastUsedAt: new Date() }).where(eq(davPasswords.id, row.passwordId));
-  }
-  return { id: row.id, name: row.name, email: row.email, tenantId: row.tenantId };
-}
 
 /** People a phone sees: everyone but the user themselves. Trashed people are left to the caller. */
 const visible = eq(contacts.isSelf, false);

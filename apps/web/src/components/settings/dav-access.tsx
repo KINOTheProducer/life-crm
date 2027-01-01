@@ -27,6 +27,9 @@ export function DavAccess({ server, email, passwords }: { server: string; email:
       <p className="text-muted-foreground">
         Sync your people with the Contacts app on iPhone, Mac, Android (DAVx⁵) or Thunderbird. Edits go both ways; deleting on your phone moves them to the trash here.
       </p>
+      <p className="text-muted-foreground">
+        An app password can also read <span className="font-mono text-[13px]">/api/summary</span>, for showing birthdays, reminders and who to call on a home dashboard.
+      </p>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
         <dt className="text-muted-foreground">Server</dt>
         <dd className="font-mono text-[13px] break-all">{server}</dd>
