@@ -81,3 +81,7 @@ The app is a CardDAV server at `/dav/`, so the Contacts app on iPhone or Mac, DA
 If a reverse proxy sits in front, pass `/dav/` and `/.well-known/carddav` through untouched, including the `PROPFIND` and `REPORT` methods. Clients that ask only for a server name find the address book through the well-known redirect.
 
 Your own entry, notes and timeline aren't synced; only the fields a vCard has. Deleting a contact on a phone moves it to the trash.
+
+### Summary for a home dashboard
+
+`GET /api/summary?days=14` returns upcoming dates, open reminders, tasks, people you're losing touch with and money owed, as JSON. Sign in with Basic auth: your email and an app password from Settings, the same kind a phone uses for contacts. It only reads.
